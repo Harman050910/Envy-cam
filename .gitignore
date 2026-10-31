@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build outputs (regenerated locally — never commit)
+dist/
+dist-electron/
+
+# Local toolchains & SDKs (JDK, Android SDK, Electron dist — huge, reinstall via scripts/)
+.tools/
+
+# Large binaries — shipped via GitHub Releases, not git
+*.exe
+*.idsig
+
+# APK signing key (debug key is regenerable, but keep keys out of git)
+.tools/
+*.keystore
+*.jks
+
+# Logs & OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

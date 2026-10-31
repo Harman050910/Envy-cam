@@ -1,0 +1,28 @@
+{
+  "name": "envy-cam",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "author": "Envy Cam",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "exe:camera": "electron-builder -c electron/builder.camera.yml --win nsis",
+    "exe:viewer": "electron-builder -c electron/builder.viewer.yml --win nsis"
+  },
+  "dependencies": {
+    "framer-motion": "^11.11.0",
+    "lucide-react": "^0.453.0",
+    "qrcode.react": "^4.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^44.4.3",
+    "electron-builder": "^26.15.3",
+    "vite": "^8.3.0"
+  }
+}

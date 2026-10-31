@@ -1,0 +1,24 @@
+appId: com.envycam.camera
+productName: Envy Camera
+artifactName: EnvyCamera-Setup-${version}.${ext}
+directories:
+  output: dist-electron/camera
+files:
+  - electron/main.cjs
+  - electron/preload.cjs
+  - package.json
+extraMetadata:
+  main: electron/main.cjs
+  envyApp: camera
+extraResources:
+  - from: public/downloads/envy-camera.html
+    to: EnvyCamera.html
+win:
+  icon: electron/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: true
+  perMachine: false
+  shortcutName: Envy Camera

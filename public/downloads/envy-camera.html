@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Envy Camera — CCTV Hardware</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--lime:#c8f31d;--bg:#07090d;--panel:#10151e;--line:rgba(255,255,255,.12);--mut:#9aa6b8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef2f7;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100svh}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.badge{font-family:monospace;font-size:11px;letter-spacing:.12em;border:1px solid rgba(200,243,29,.4);color:var(--lime);padding:6px 12px;border-radius:100px;background:rgba(200,243,29,.08)}
+.card{background:linear-gradient(180deg,#111825,#080b11);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:14px}
+h1{font-size:30px;letter-spacing:-.03em;margin:8px 0 4px}h1 span{color:var(--lime)}
+p{color:var(--mut);font-size:14px;line-height:1.6}
+label{font-family:monospace;font-size:11px;letter-spacing:.12em;color:var(--mut);display:block;margin:14px 0 6px}
+input{width:100%;background:#05080d;border:1px solid var(--line);color:#fff;border-radius:12px;padding:13px 14px;font-size:15px;outline:none}
+input:focus{border-color:var(--lime)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:14px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
+.btn-lime{background:var(--lime);color:#0a0d02}.btn-dim{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line)}
+.steps{display:flex;gap:6px;margin:14px 0}.steps i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12)}.steps i.on{background:var(--lime)}
+.view{position:relative;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line);min-height:260px;display:grid;place-items:center;margin-top:12px}
+.view video,.view canvas{width:100%;max-height:52vh;object-fit:cover;background:#000}
+.rec{position:absolute;top:10px;left:10px;background:rgba(255,59,92,.2);border:1px solid rgba(255,59,92,.6);color:#ff8ba0;font-family:monospace;font-size:11px;padding:5px 10px;border-radius:100px}
+.scan{position:absolute;inset:10px;border:1px dashed rgba(200,243,29,.6);border-radius:12px;pointer-events:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{display:flex;justify-content:space-between;font-family:monospace;font-size:12px;border:1px dashed rgba(255,255,255,.16);border-radius:12px;padding:10px 12px;margin-top:10px;background:rgba(255,255,255,.02)}
+.kv b{color:var(--lime)}
+.code{font-size:44px;font-weight:800;letter-spacing:.2em;text-align:center;margin:8px 0}
+#qr{background:#fff;padding:14px;border-radius:14px;display:grid;place-items:center;margin:10px auto;width:fit-content}
+#qr img,#qr canvas{display:block}
+.log{font-family:monospace;font-size:12px;background:#04060a;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;min-height:90px;max-height:170px;overflow:auto;line-height:1.7;color:#b8c4d6}
+.toggle{width:54px;height:30px;border-radius:100px;background:#222c3d;position:relative;cursor:pointer;border:1px solid var(--line)}
+.toggle.on{background:var(--lime)}.toggle::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.toggle.on::after{left:27px;background:#000}
+.switch{display:flex;justify-content:space-between;align-items:center;margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#eco{position:fixed;inset:0;background:#000;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:30px}
+#eco.on{display:flex}
+#pairModal,#playModal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;place-items:center;padding:20px;z-index:60}
+#pairModal.on,#playModal.on{display:grid}
+.modal{background:#0d131d;border:1px solid rgba(200,243,29,.5);border-radius:20px;padding:26px;max-width:440px;width:100%;text-align:center}
+.modal video{width:100%;border-radius:12px;background:#000;max-height:50vh}
+.hidden{display:none!important}
+small.hint{color:var(--mut);font-size:12px}
+.rec-item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:rgba(255,255,255,.02)}
+.rec-item b{font-size:13.5px}.rec-item .meta{font-family:monospace;font-size:11px;color:var(--mut);margin-top:4px}
+.rec-item .acts{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:8px}
+.mini-btn{border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;border-radius:9px;padding:8px 4px;font-size:11.5px;font-weight:700;cursor:pointer}
+.mini-btn.go{border-color:rgba(200,243,29,.5);color:var(--lime)}
+</style>
+</head>
+<body>
+<div id="eco"><div style="font-size:44px">🌙</div><b>SCREEN ASLEEP — STILL RECORDING</b><span class="hint" style="font-family:monospace">● sensor live • recorder running • motion alerts on<br>tap anywhere 3× or toggle ECO to wake</span></div>
+<div id="pairModal"><div class="modal">
+  <div style="font-size:34px">🛡️</div>
+  <h3>Pairing request</h3>
+  <p id="pairText"></p>
+  <div class="row2"><button class="btn btn-lime" id="allowBtn">Allow access</button><button class="btn btn-dim" id="denyBtn">Deny</button></div>
+</div></div>
+<div id="playModal"><div class="modal">
+  <h3 id="playTitle" style="margin-top:0"></h3>
+  <video id="playVid" controls playsinline></video>
+  <button class="btn btn-dim" id="playClose">Close</button>
+</div></div>
+<div class="wrap">
+  <div class="top"><span class="badge">● ENVY CAMERA / HARDWARE</span><span class="hint mono" id="netStat">●</span></div>
+  <h1>Turn this phone<br>into <span>CCTV.</span></h1>
+  <p>Setup → WiFi → Record (auto-saved in-app) → ECO screen-off → Show QR / Code → View all recordings.</p>
+  <div class="steps"><i id="s0" class="on"></i><i id="s1"></i><i id="s2"></i><i id="s3"></i></div>
+
+  <div class="card" id="step0">
+    <label>STEP 1 — SETUP THIS HARDWARE</label>
+    <input id="camName" placeholder="e.g. Porch Cam" value="Porch Cam">
+    <div class="kv"><span>DEVICE ID (unique)</span><b id="devId">…</b></div>
+    <div class="kv"><span>LOGIN CODE (unique)</span><b id="devCode">…</b></div>
+    <button class="btn btn-lime" id="toWifi">Save & Continue →</button>
+    <div class="log" id="log0"></div>
+  </div>
+
+  <div class="card hidden" id="step1">
+    <label>STEP 2 — CONNECT TO WIFI</label>
+    <input id="ssid" placeholder="WiFi name (SSID)">
+    <div class="row2"><button class="btn btn-lime" id="wifiBtn">Connect WiFi</button><button class="btn btn-dim" id="back0">Back</button></div>
+    <small class="hint">Use the SAME WiFi on the viewer phone for fastest feed. Camera buffers offline if WiFi drops.</small>
+    <div class="log" id="log1"></div>
+  </div>
+
+  <div class="card hidden" id="step2">
+    <label>STEP 3 — RECORD (EVERY TAKE IS STORED IN-APP)</label>
+    <div class="view"><video id="vid" autoplay playsinline muted></video><span class="rec hidden" id="recTag">● REC</span><div class="scan"></div><span class="hint" id="noFeed">camera preview appears here</span></div>
+    <button class="btn btn-lime" id="recBtn">▶ Start Recording</button>
+    <div id="camErr" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,59,92,.1);border:1px solid rgba(255,59,92,.45)">
+      <small class="hint" id="camErrMsg" style="display:block;color:#ffb3bf;line-height:1.5"></small>
+      <div class="row2" style="margin-top:8px">
+        <button class="btn btn-lime" id="retryCam" style="margin-top:0">↻ Retry camera</button>
+        <button class="btn btn-dim" id="demoCam" style="margin-top:0">Use demo feed</button>
+      </div>
+    </div>
+    <div class="switch"><span><b>ECO power-saving</b><br><small class="hint">record with screen asleep</small></span><div class="toggle" id="ecoT"></div></div>
+    <button class="btn btn-dim" id="toShare">Continue → Show QR / Code</button>
+    <div class="log" id="log2"></div>
+  </div>
+
+  <div class="card hidden" id="step3">
+    <label>STEP 4 — SHOW QR CODE / SHOW CODE (both unique)</label>
+    <div class="row2"><button class="btn btn-lime" id="tabQR">Show QR</button><button class="btn btn-dim" id="tabCode">Show Code</button></div>
+    <div id="qrPane"><div id="qr"></div><div class="kv"><span>QR PAYLOAD</span><b id="qrShort">…</b></div></div>
+    <div id="codePane" class="hidden"><div class="code" id="bigCode">------</div><small class="hint" style="display:block;text-align:center">Viewer types this → you get an Allow/Deny popup here</small><button class="btn btn-dim" id="regen">↻ Regenerate unique code</button></div>
+    <label>PENDING APPROVALS (code logins appear automatically; or approve manually)</label>
+    <input id="manualCode" placeholder="viewer code to approve (6 digits)" maxlength="6" inputmode="numeric">
+    <button class="btn btn-dim" id="manualBtn">Approve typed code</button>
+    <div class="kv"><span>LINKED VIEWERS</span><b id="linked">none yet</b></div>
+    <div class="log" id="log3"></div>
+  </div>
+
+  <div class="card">
+    <label>🎞 VIEW ALL RECORDINGS — STORED IN THIS APP</label>
+    <small class="hint">Every take auto-saves here (60s segments). Play, download, share to viewer, or delete. The viewer app sees these too in its own View all recordings.</small>
+    <div class="row2"><button class="btn btn-dim" id="refreshRecs">↻ Refresh list</button><button class="btn btn-dim" id="exportAll">⤓ Export latest</button></div>
+    <div id="recList"><small class="hint">No recordings yet — press Start Recording above.</small></div>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const REC_CH='envy_rec_channel', SEG=60000;
+function log(id,m){const e=$(id);if(e){e.innerHTML+=`<div>› ${m}</div>`;e.scrollTop=1e6}}
+function uid(){let v=localStorage.getItem('envy_device_id');if(!v){const a=new Uint8Array(12);crypto.getRandomValues(a);v='ENVY-'+[...a].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,12).toUpperCase().replace(/(.{4})(.{4})(.{4})/,'$1-$2-$3');localStorage.setItem('envy_device_id',v)}return v}
+const DEV=uid();let CODE=localStorage.getItem('envy_pair_code');if(!CODE){CODE=String(Math.floor(100000+Math.random()*900000));localStorage.setItem('envy_pair_code',CODE)}
+$('devId').textContent=DEV;$('devCode').textContent=CODE;$('bigCode').textContent=CODE;
+try{$('camName').value=localStorage.getItem('envy_cam_name')||'Porch Cam';$('ssid').value=localStorage.getItem('envy_cam_ssid')||''}catch(e){}
+function payload(){return JSON.stringify({app:'envy-cam',v:1,deviceId:DEV,code:CODE,name:$('camName').value||'Envy Camera',ts:Date.now()})}
+function drawQR(){const p=payload();$('qr').innerHTML='';try{new QRCode($('qr'),{text:p,width:200,height:200,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').innerHTML='<div style=color:#000;font-family:monospace;font-size:11px;max-width:220px;word-break:break-all>'+p+'</div>'}$('qrShort').textContent=DEV+' • '+CODE}
+drawQR();
+function go(n){['step0','step1','step2','step3'].forEach((s,i)=>$(s).classList.toggle('hidden',i!==n));['s0','s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('on',i<=n))}
+$('toWifi').onclick=()=>{try{localStorage.setItem('envy_cam_name',$('camName').value)}catch(e){}drawQR();log('log0','Setup saved: '+$('camName').value+' / '+DEV);go(1)};
+$('back0').onclick=()=>go(0);
+$('wifiBtn').onclick=()=>{const s=$('ssid').value.trim();if(!s){log('log1','Enter WiFi SSID first');return}try{localStorage.setItem('envy_cam_ssid',s)}catch(e){}log('log1','Connected to "'+s+'" ('+(navigator.onLine?'online':'offline-buffer mode')+')');setTimeout(()=>go(2),400)};
+
+/* ---------- recording engine: capture -> MediaRecorder -> IndexedDB ---------- */
+let stream=null,recording=false,eco=false,mrec=null,chunks=[],segStart=0,splitTimer=null;
+function pickMime(){const c=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported){for(const m of c)if(MediaRecorder.isTypeSupported(m))return m}}catch(e){}return ''}
+function synthStream(){const c=document.createElement('canvas');c.width=640;c.height=480;const g=c.getContext('2d');const t0=Date.now();const draw=()=>{const t=(Date.now()-t0)/1000;g.fillStyle='#0a0e15';g.fillRect(0,0,640,480);g.strokeStyle='rgba(255,255,255,.08)';for(let x=0;x<=640;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,480);g.stroke()}for(let y=0;y<=480;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(640,y);g.stroke()}const px=320+Math.sin(t*.7)*220,py=240+Math.cos(t*.5)*140;const rg=g.createRadialGradient(px,py,8,px,py,90);rg.addColorStop(0,'rgba(200,243,29,.85)');rg.addColorStop(1,'rgba(200,243,29,0)');g.fillStyle=rg;g.beginPath();g.arc(px,py,90,0,7);g.fill();g.fillStyle='#c8f31d';g.font='bold 24px monospace';g.fillText('◉ '+($('camName').value||'ENVY CAM'),24,44);g.fillStyle='#fff';g.font='20px monospace';g.fillText(new Date().toLocaleString(),24,452)};draw();const iv=setInterval(draw,200);const s=c.captureStream(15);s._envyCleanup=()=>clearInterval(iv);return s}
+
+/* Real camera acquisition: video first, mic added separately. Requesting both
+   together made devices without a microphone reject the whole request, which
+   is why the app used to fall back to the synthetic feed. */
+function fileOriginHint(){return (location.protocol==='file:'&&!(window.envyDesktop&&window.envyDesktop.installed))?'\n\nBrowsers often block camera access on file:// URLs. Use the installed desktop app or launch with the bundled Start-EnvyApp launcher (serves over http://127.0.0.1).':''}
+function friendlyCamErr(e){
+  const n=(e&&e.name)||'Error';
+  let m;
+  if(n==='NotAllowedError'||n==='PermissionDeniedError')m='Camera permission was denied. Tap Allow when prompted, then check Settings → Privacy → Camera (allow apps/desktop apps).';
+  else if(n==='NotFoundError'||n==='DevicesNotFoundError')m='No camera was found on this device. Plug in a webcam or run this app on a phone with a camera.';
+  else if(n==='NotReadableError'||n==='TrackStartError')m='The camera is busy or blocked by another app, antivirus, or OS privacy settings. Close other camera apps and retry.';
+  else if(n==='SecurityError')m='Camera access is blocked for this origin. Open the app through http://localhost or the installed desktop app, not file:// in a browser.';
+  else if(n==='NotSupportedError')m='This browser does not expose camera APIs. Use Chrome, Edge, Firefox, Safari, or the installed Envy Camera app.';
+  else if(n==='AbortError')m='The camera could not start. Unplug/replug it or restart the app, then retry.';
+  else m='Could not open the camera ('+n+(e&&e.message?': '+e.message:'')+'). Retry or use the demo feed.';
+  return m+fileOriginHint();
+}
+async function acquireCamera(withAudio){
+  const md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){const e=new Error('getUserMedia unavailable');e.name='NotSupportedError';throw e}
+  const denies=n=>['NotAllowedError','SecurityError','PermissionDeniedError','NotSupportedError'].includes(n);
+  const tries=[
+    {video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false},
+    {video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false},
+    {video:{facingMode:{ideal:'environment'}},audio:false},
+    {video:true,audio:false}
+  ];
+  let s=null,last=null;
+  for(const c of tries){
+    try{s=await md.getUserMedia(c);break}
+    catch(e){last=e;if(denies(e&&e.name))throw e}
+  }
+  if(!s){
+    try{
+      const ds=await md.enumerateDevices();
+      for(const d of ds){
+        if(d.kind!=='videoinput'||!d.deviceId)continue;
+        try{s=await md.getUserMedia({video:{deviceId:{exact:d.deviceId}},audio:false});break}
+        catch(e){last=e;if(denies(e&&e.name))throw e}
+      }
+    }catch(e){}
+  }
+  if(!s)throw last||new Error('No camera available');
+  s._envySource='camera';s._envyHasAudio=false;
+  if(withAudio){
+    try{
+      const mic=await md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+      const t=mic.getAudioTracks()[0];
+      if(t){s.addTrack(t);s._envyMic=mic;s._envyHasAudio=true}else{try{mic.getTracks().forEach(x=>x.stop())}catch(e){}}
+    }catch(e){s._envyHasAudio=false}
+  }
+  return s;
+}
+function openDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('envy-cam',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('recordings'))r.result.createObjectStore('recordings',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbPut(rec){const db=await openDB();return new Promise((res,rej)=>{const q=db.transaction('recordings','readwrite').objectStore('recordings').put(rec);q.onsuccess=res;q.onerror=()=>rej(q.error)})}
+async function idbAll(){const db=await openDB();return new Promise((res,rej)=>{const q=db.transaction('recordings','readonly').objectStore('recordings').getAll();q.onsuccess=()=>res((q.result||[]).sort((a,b)=>b.ts-a.ts));q.onerror=()=>rej(q.error)})}
+async function idbGet(id){const db=await openDB();return new Promise((res,rej)=>{const q=db.transaction('recordings','readonly').objectStore('recordings').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function idbDel(id){const db=await openDB();return new Promise((res,rej)=>{const q=db.transaction('recordings','readwrite').objectStore('recordings').delete(id);q.onsuccess=res;q.onerror=()=>rej(q.error)})}
+const metaOf=r=>({id:r.id,deviceId:r.deviceId,name:r.name,ts:r.ts,durationMs:r.durationMs,size:r.blob?r.blob.size:0,mime:r.mime});
+function bcPost(m){try{const bc=new BroadcastChannel(REC_CH);bc.postMessage(m);setTimeout(()=>bc.close(),300)}catch(e){}}
+function announce(meta){bcPost(Object.assign({kind:'rec-meta'},meta));try{const k='envy_rec_list_'+meta.deviceId;const a=JSON.parse(localStorage.getItem(k)||'[]').filter(m=>m.id!==meta.id);a.unshift(meta);localStorage.setItem(k,JSON.stringify(a.slice(0,200)))}catch(e){}}
+function fmtB(n){if(n==null)return '—';if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(1)+' MB'}
+function fmtD(ms){const s=Math.round((ms||0)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+
+async function saveSegment(blob,started,ended){
+  if(!blob||!blob.size)return;
+  const ts=Date.now(),id='rec_'+DEV.slice(5,11).replace(/-/g,'')+'_'+ts;
+  const rec={id,deviceId:DEV,name:($('camName').value||'Envy Camera')+' • '+new Date(ts).toLocaleString(),ts,durationMs:ended-started,size:blob.size,mime:blob.type||'video/webm',blob};
+  try{await idbPut(rec);announce(metaOf(rec));log('log2','💾 Saved '+rec.name+' ('+fmtD(rec.durationMs)+', '+fmtB(rec.size)+')');renderRecs()}catch(e){log('log2','Save failed: storage blocked')}
+}
+function startSegment(){
+  if(!recording||!stream)return;
+  try{
+    chunks=[];segStart=Date.now();
+    mrec=new MediaRecorder(stream,{mimeType:pickMime()||undefined,videoBitsPerSecond:600000});
+    mrec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    mrec.onstop=async()=>{const b=new Blob(chunks,{type:mrec.mimeType||'video/webm'});const e=Date.now();await saveSegment(b,segStart,e);if(recording)startSegment()};
+    mrec.start(1000);
+    clearTimeout(splitTimer);splitTimer=setTimeout(()=>{try{mrec&&mrec.state!=='inactive'&&mrec.stop()}catch(e){}},SEG);
+  }catch(e){log('log2','Recorder unavailable in this browser')}
+}
+let demoMode=false;
+function showCamErr(e){
+  const msg=friendlyCamErr(e);
+  $('camErrMsg').textContent=msg;
+  $('camErr').classList.remove('hidden');
+  $('recBtn').disabled=false;$('recBtn').textContent='▶ Start Recording';
+  log('log2','Real camera could not start: '+msg.replace(/\n+/g,' '));
+}
+async function startRecording(useDemo){
+  if(recording){
+    recording=false;clearTimeout(splitTimer);
+    try{mrec&&mrec.state!=='inactive'&&mrec.stop()}catch(e){}
+    try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+    try{stream&&stream._envyCleanup&&stream._envyCleanup()}catch(e){}
+    stream=null;demoMode=false;
+    $('recTag').classList.add('hidden');$('recBtn').textContent='▶ Start Recording';$('recBtn').disabled=false;
+    log('log2','Recording stopped — segment saved to View all recordings');
+    return;
+  }
+  $('camErr').classList.add('hidden');
+  $('recBtn').disabled=true;$('recBtn').textContent=useDemo?'Starting demo…':'Opening camera…';
+  let s=null;
+  if(useDemo){
+    s=synthStream();demoMode=true;$('noFeed').style.display='none';
+    log('log2','Demo feed started — animated test video, NOT a real camera');
+  }else{
+    try{
+      s=await acquireCamera(true);demoMode=false;$('noFeed').style.display='none';
+      log('log2','Sensor LIVE — recording real camera'+(s.getAudioTracks().length?' + mic':' (no microphone found — video only)'));
+    }catch(e){showCamErr(e);return}
+  }
+  stream=s;
+  $('vid').srcObject=stream;try{await $('vid').play()}catch(e){}
+  recording=true;
+  $('recTag').classList.remove('hidden');$('recTag').textContent=demoMode?'● REC — DEMO':'● REC — SAVING';
+  $('recBtn').disabled=false;$('recBtn').textContent='■ Stop & Save';
+  startSegment();
+}
+$('recBtn').onclick=()=>startRecording(false);
+$('retryCam').onclick=()=>{if(!recording)startRecording(false)};
+$('demoCam').onclick=()=>{if(!recording)startRecording(true)};
+let taps=0;
+$('ecoT').onclick=()=>{eco=!eco;$('ecoT').classList.toggle('on',eco);$('eco').classList.toggle('on',eco&&recording);log('log2',eco?'ECO ON — screen dark, recorder still running':'ECO OFF')};
+$('eco').onclick=()=>{if(++taps>=3){eco=false;$('ecoT').classList.remove('on');$('eco').classList.remove('on');taps=0}};
+$('toShare').onclick=()=>{go(3);drawQR();log('log3','Share this QR or code. Code logins will pop a permission here.')};
+$('tabQR').onclick=()=>{$('qrPane').classList.remove('hidden');$('codePane').classList.add('hidden')};
+$('tabCode').onclick=()=>{$('codePane').classList.remove('hidden');$('qrPane').classList.add('hidden')};
+$('regen').onclick=()=>{CODE=String(Math.floor(100000+Math.random()*900000));try{localStorage.setItem('envy_pair_code',CODE)}catch(e){}$('devCode').textContent=CODE;$('bigCode').textContent=CODE;drawQR();log('log3','New unique code: '+CODE+' (old QR dead)')};
+
+/* ---------- recordings gallery ---------- */
+let objUrl=null;
+async function renderRecs(){
+  const box=$('recList');let recs=[];try{recs=await idbAll()}catch(e){box.innerHTML='<small class=hint>Storage blocked in this browser.</small>';return}
+  if(!recs.length){box.innerHTML='<small class=hint>No recordings yet — press Start Recording above.</small>';return}
+  box.innerHTML='';
+  recs.forEach(r=>{
+    const d=document.createElement('div');d.className='rec-item';
+    d.innerHTML=`<b>🎬 ${r.name}</b><div class=meta>${fmtD(r.durationMs)} • ${fmtB(r.size)} • ${new Date(r.ts).toLocaleString()}</div>
+    <div class=acts><button class=mini-btn data-a=play>▶ Play</button><button class=mini-btn data-a=dl>⤓ Save</button><button class=mini-btn data-a=send>⇪ Viewer</button><button class=mini-btn data-a=del>✕ Del</button></div>`;
+    d.querySelectorAll('button').forEach(b=>b.onclick=()=>recAction(r.id,b.dataset.a,b));
+    box.appendChild(d);
+  });
+}
+async function recAction(id,a,btn){
+  const r=await idbGet(id);if(!r)return;
+  if(a==='play'){$('playTitle').textContent='🎬 '+r.name;if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(r.blob);$('playVid').src=objUrl;$('playModal').classList.add('on')}
+  if(a==='dl'){const u=URL.createObjectURL(r.blob);const x=document.createElement('a');x.href=u;x.download=r.id+'.webm';x.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  if(a==='send'){bcPost(Object.assign({kind:'rec-blob',to:'*'},metaOf(r),{blob:r.blob}));log('log2','⇪ Sent "'+r.name+'" to linked viewers')}
+  if(a==='del'){await idbDel(id);renderRecs();log('log2','Deleted recording')}
+}
+$('playClose').onclick=()=>{$('playModal').classList.remove('on');$('playVid').pause()};
+$('refreshRecs').onclick=renderRecs;
+$('exportAll').onclick=async()=>{try{const r=(await idbAll())[0];if(!r)return;const u=URL.createObjectURL(r.blob);const x=document.createElement('a');x.href=u;x.download=r.id+'.webm';x.click()}catch(e){}};
+renderRecs();
+
+/* ---------- pairing + viewer record requests ---------- */
+const linked=[];
+function approve(viewer,c){linked.push(viewer||'Viewer');$('linked').textContent=linked.join(', ');log('log3','Paired with '+(viewer||'Viewer')+' — access granted');try{localStorage.setItem('envy_pair_result',JSON.stringify({ok:true,deviceId:DEV,viewer:viewer,ts:Date.now()}))}catch(e){}try{new BroadcastChannel('envy_pair_channel').postMessage({type:'pair-accepted',deviceId:DEV,viewer:viewer})}catch(e){}}
+let pending=null;
+function incoming(m){if(String(m.code)!==String(CODE)){log('log3','Rejected wrong code '+m.code);return}pending=m;$('pairText').textContent='"'+(m.viewerName||'Viewer')+'" entered code '+m.code+' and wants access to '+($('camName').value||'this camera')+'. Allow?';$('pairModal').classList.add('on')}
+$('allowBtn').onclick=()=>{if(pending)approve(pending.viewerName,pending.code);pending=null;$('pairModal').classList.remove('on')};
+$('denyBtn').onclick=()=>{log('log3','Denied pairing');pending=null;$('pairModal').classList.remove('on')};
+$('manualBtn').onclick=()=>{const c=$('manualCode').value.trim();if(c===CODE){approve('Manual-Viewer',c)}else log('log3','That code does not match this device ('+CODE+')')};
+try{const bc=new BroadcastChannel('envy_pair_channel');bc.onmessage=e=>{if(e.data&&e.data.type==='pair-request'&&e.data.deviceId===DEV)incoming(e.data)}}catch(e){}
+try{const rb=new BroadcastChannel(REC_CH);rb.onmessage=async e=>{const m=e.data||{};if(m.deviceId&&m.deviceId!==DEV)return;
+  if(m.kind==='rec-list-request'){const all=await idbAll();bcPost({kind:'rec-list',deviceId:DEV,list:all.map(metaOf)})}
+  if(m.kind==='rec-request'){const r=await idbGet(m.recId);if(r)bcPost(Object.assign({kind:'rec-blob'},metaOf(r),{blob:r.blob}))}
+}}catch(e){}
+setInterval(()=>{try{
+  const raw=localStorage.getItem('envy_last_pair_request');
+  if(raw){const m=JSON.parse(raw);if(m.deviceId===DEV&&Date.now()-m.ts<60000&&!pending&&!$('pairModal').classList.contains('on')&&!linked.includes(m.viewerName))incoming(m)}
+  const lr=localStorage.getItem('envy_rec_list_request');
+  if(lr){const m=JSON.parse(lr);if(m.deviceId===DEV&&Date.now()-m.ts<30000){localStorage.removeItem('envy_rec_list_request');idbAll().then(a=>bcPost({kind:'rec-list',deviceId:DEV,list:a.map(metaOf)}))}}
+  const rr=localStorage.getItem('envy_rec_request');
+  if(rr){const m=JSON.parse(rr);if(m.deviceId===DEV&&Date.now()-m.ts<30000){localStorage.removeItem('envy_rec_request');idbGet(m.recId).then(r=>{if(r)bcPost(Object.assign({kind:'rec-blob'},metaOf(r),{blob:r.blob}))})}}
+}catch(e){}},2000);
+$('netStat').textContent=navigator.onLine?'● online':'● offline';
+</script>
+</body>
+</html>
