@@ -13,6 +13,7 @@
     "exe:viewer": "electron-builder -c electron/builder.viewer.yml --win nsis"
   },
   "dependencies": {
+    "@relate/relate": "^1.5.0",
     "framer-motion": "^11.11.0",
     "lucide-react": "^0.453.0",
     "qrcode.react": "^4.1.0",
